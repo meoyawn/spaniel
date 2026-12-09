@@ -53,7 +53,8 @@ tasks:
           execFileSync("go",["tool","golangci-lint",...format],{stdio:"inherit"});
           const run=["run","--config",rendered,"--allow-parallel-runners"];
           if(process.env.GO_LINT_BUILD_TAGS)run.push("--build-tags",process.env.GO_LINT_BUILD_TAGS);
-          run.push("--output.json.path", ".cache/golangci-report.json",...packages);
+          // The JSON report alone would leave only issue counts in the task output.
+          run.push("--output.json.path", ".cache/golangci-report.json","--output.text.path","stdout",...packages);
           execFileSync("go",["tool","golangci-lint",...run],{stdio:"inherit"});
         }catch(error){process.exitCode=typeof error.status==="number"?error.status:1;}
         finally{rmSync(rendered,{force:true});}
