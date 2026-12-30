@@ -468,7 +468,9 @@ func (traceStore *store) wait(
 	defer cancel()
 	for {
 		notify := traceStore.notification(traceID)
-		record, found, err := traceStore.loadRecord(queryContext, traceID)
+		// The query deadline bounds the wait for spans, not this read, which
+		// tells what is missing when the wait ends.
+		record, found, err := traceStore.loadRecord(ctx, traceID)
 		if err != nil {
 			return queryResponse{}, http.StatusInternalServerError, err
 		}

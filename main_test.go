@@ -319,6 +319,8 @@ func TestAllowedExternalParent(t *testing.T) {
 	}
 }
 
+// A wait that ran out says which parent is missing, however little time it had:
+// its limit bounds the wait, not the reading of what is stored.
 func TestUnresolvedParentReturnsDetailedError(t *testing.T) {
 	t.Parallel()
 	origin := startTestServer(t, Config{})
@@ -334,7 +336,7 @@ func TestUnresolvedParentReturnsDetailedError(t *testing.T) {
 	status, body := rawQuery(t, client, origin, traceQuery{
 		TraceID:             testTraceID,
 		RequiredSpans:       []requiredSpan{{ServiceName: testAPIService, Name: testRequestSpan, MinCount: 1}},
-		TimeoutMilliseconds: 20,
+		TimeoutMilliseconds: 1,
 	})
 	if status != http.StatusConflict || !bytes.Contains(body, []byte(parentID)) ||
 		!bytes.Contains(body, []byte("0000000000000001")) {
